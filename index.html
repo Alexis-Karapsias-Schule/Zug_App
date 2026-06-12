@@ -1,176 +1,253 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Die Dampflokomotive – DFB-Entdecker-App</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+      <title>Die Dampflokomotive – DFB-Entdecker-App</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&display=swap" rel="stylesheet" />
+      <link rel="stylesheet" href="style.css" />
+   </head>
 
-<body>
-  <a class="skip-link" href="#mainContent">Zum Inhalt springen</a>
+   <body>
+      <a class="skip-link" href="#mainContent">Zum Inhalt springen</a>
 
-  <div class="app-shell">
-    <header class="app-header">
-      <div>
-        <p class="eyebrow" data-i18n="appName">DFB-Entdecker-App</p>
-        <h1 id="pageTitle" data-i18n="title">Die Dampflokomotive</h1>
-      </div>
-
-      <div class="language-switch" aria-label="Sprachauswahl">
-        <button type="button" class="lang-btn active" data-lang="de" aria-pressed="true">DE</button>
-        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
-      </div>
-    </header>
-
-    <main id="mainContent" tabindex="-1">
-      <section id="startView" class="view active-view" aria-labelledby="startHeading">
-        <div class="hero-card">
-          <div class="hero-badge" aria-hidden="true">🚂</div>
-          <h2 id="startHeading" data-i18n="startTitle">Die Dampflokomotive</h2>
-          <p class="lead" data-i18n="startSubtitle">Entdecke, wie eine Dampflok funktioniert</p>
-          <p data-i18n="introText">
-            Auf dieser interaktiven Führung lernst du die wichtigsten Bauteile einer Dampflokomotive kennen.
-            Tippe auf die Punkte im Bild, lies kurze Erklärungen und teste dein Wissen im Quiz.
-          </p>
-
-          <button type="button" class="primary-btn" data-action="goExplore" data-i18n="startButton">
-            Erkundung starten
-          </button>
-
-          <p class="qr-note" data-i18n="qrHint">
-            Scanne den QR-Code am Objekt und öffne diese App direkt auf deinem Smartphone.
-          </p>
-        </div>
-      </section>
-
-      <section id="exploreView" class="view" aria-labelledby="exploreHeading">
-        <div class="section-heading">
-          <div>
-            <h2 id="exploreHeading" data-i18n="exploreTitle">Erkunden</h2>
-            <p data-i18n="exploreHint">Tippe auf einen Punkt, um mehr zu erfahren.</p>
-          </div>
-        </div>
-
-        <div class="explore-layout">
-          <article class="image-card" aria-labelledby="imageTitle">
-            <h3 id="imageTitle" class="sr-only" data-i18n="imageTitle">Interaktive Grafik der Dampflokomotive</h3>
-
-            <div class="image-wrap">
-              <img
-                src="image.png"
-                alt="Schnittzeichnung einer Dampflokomotive mit beschrifteten Bauteilen wie Schornstein, Rauchkammer, Wasser, Wasserdampf, Feuerbüchse, Kolben und Rädern."
-              />
-
-              <div class="hotspot-layer" aria-label="Interaktive Bauteile der Dampflokomotive">
-                <button class="hotspot" type="button" data-id="chimney" style="--x: 12%; --y: 14%;" aria-label="Hotspot 1: Schornstein">1</button>
-                <button class="hotspot" type="button" data-id="smokebox" style="--x: 22%; --y: 34%;" aria-label="Hotspot 2: Rauchkammer">2</button>
-                <button class="hotspot" type="button" data-id="water" style="--x: 48%; --y: 30%;" aria-label="Hotspot 3: Wasser">3</button>
-                <button class="hotspot" type="button" data-id="steam" style="--x: 57%; --y: 18%;" aria-label="Hotspot 4: Wasserdampf">4</button>
-                <button class="hotspot" type="button" data-id="tubes" style="--x: 45%; --y: 43%;" aria-label="Hotspot 5: Heiz- und Rauchrohre">5</button>
-                <button class="hotspot" type="button" data-id="firebox" style="--x: 72%; --y: 43%;" aria-label="Hotspot 6: Feuerbüchse">6</button>
-                <button class="hotspot" type="button" data-id="piston" style="--x: 27%; --y: 68%;" aria-label="Hotspot 7: Kolben">7</button>
-                <button class="hotspot" type="button" data-id="couplingWheel" style="--x: 55%; --y: 78%;" aria-label="Hotspot 8: Kuppelrad">8</button>
-                <button class="hotspot" type="button" data-id="drivingWheel" style="--x: 76%; --y: 78%;" aria-label="Hotspot 9: Antriebsrad">9</button>
-              </div>
-            </div>
-          </article>
-
-          <aside class="progress-card" aria-labelledby="progressHeading">
-            <h3 id="progressHeading" data-i18n="progressTitle">Fortschritt</h3>
-            <p id="progressText">Du hast 0 von 9 Teilen entdeckt</p>
-
-            <div class="progress-bar" aria-hidden="true">
-              <div id="progressFill"></div>
+      <div class="app-shell">
+         <header class="app-header">
+            <div>
+               <p class="eyebrow" data-i18n="appName">DFB-Entdecker-App</p>
+               <h1 id="pageTitle" data-i18n="title">Die Dampflokomotive</h1>
             </div>
 
-            <button type="button" class="secondary-btn" data-action="resetProgress" data-i18n="resetProgress">
-              Fortschritt zurücksetzen
+            <div class="language-switch">
+               <button type="button" class="lang-toggle" id="langToggle" aria-haspopup="true" aria-expanded="false" aria-label="Sprache wählen">
+                  <span id="langCurrent">DE</span>
+                  <svg class="lang-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5 12 15l6-5.5" /></svg>
+               </button>
+               <div class="lang-menu" id="langMenu" role="group" aria-label="Sprachauswahl" hidden>
+                  <button type="button" class="lang-btn active" data-lang="de" aria-pressed="true">DE – Deutsch</button>
+                  <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR – Français</button>
+                  <button type="button" class="lang-btn" data-lang="it" aria-pressed="false">IT – Italiano</button>
+                  <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN – English</button>
+               </div>
+            </div>
+         </header>
+
+         <main id="mainContent" tabindex="-1">
+            <section id="startView" class="view active-view" aria-labelledby="startHeading">
+               <div class="hero-card">
+                  <img class="hero-illustration" src="image/hero.png" alt="" />
+                  <h2 id="startHeading" data-i18n="startTitle">Die Dampflokomotive</h2>
+                  <p class="lead" data-i18n="startSubtitle">Entdecke, wie eine Dampflok funktioniert</p>
+
+                  <button type="button" class="primary-btn" data-action="goExplore" data-i18n="startButton">Erkundung starten</button>
+
+                  <p class="qr-note" data-i18n="qrHint">Willkommen! Du hast den QR-Code an der Dampflok gescannt. Tippe auf «Erkundung starten», um die einzelnen Bauteile zu entdecken.</p>
+               </div>
+            </section>
+
+            <section id="exploreView" class="view" aria-labelledby="exploreHeading">
+               <div class="section-heading">
+                  <div>
+                     <h2 id="exploreHeading" data-i18n="exploreTitle">Erkunden</h2>
+                     <p data-i18n="exploreHint">Tippe auf einen Punkt, um mehr zu erfahren.</p>
+                  </div>
+               </div>
+
+               <div class="explore-layout">
+                  <article class="image-card" aria-labelledby="imageTitle">
+                     <h3 id="imageTitle" class="sr-only" data-i18n="imageTitle">Interaktive Grafik der Dampflokomotive</h3>
+
+                     <div class="image-wrap">
+                        <img
+                           src="image/image.png"
+                           alt="Schnittzeichnung einer Dampflokomotive mit beschrifteten Bauteilen wie Schornstein, Rauchkammer, Wasser, Wasserdampf, Feuerbüchse, Kolben und Rädern."
+                        />
+
+                        <div class="hotspot-layer" aria-label="Interaktive Bauteile der Dampflokomotive">
+                           <button class="hotspot" type="button" data-id="chimney" style="--x: 21%; --y: 25%" aria-label="Hotspot 1: Schornstein">1</button>
+                           <button class="hotspot" type="button" data-id="smokebox" style="--x: 20%; --y: 43%" aria-label="Hotspot 2: Rauchkammer">2</button>
+                           <button class="hotspot" type="button" data-id="water" style="--x: 34%; --y: 53%" aria-label="Hotspot 3: Wasser">3</button>
+                           <button class="hotspot" type="button" data-id="steam" style="--x: 31%; --y: 36%" aria-label="Hotspot 4: Wasserdampf">4</button>
+                           <button class="hotspot" type="button" data-id="tubes" style="--x: 44%; --y: 44%" aria-label="Hotspot 5: Heiz- und Rauchrohre">5</button>
+                           <button class="hotspot" type="button" data-id="firebox" style="--x: 63%; --y: 55%" aria-label="Hotspot 6: Feuerbüchse">6</button>
+                           <button class="hotspot" type="button" data-id="piston" style="--x: 21%; --y: 64%" aria-label="Hotspot 7: Kolben">7</button>
+                           <button class="hotspot" type="button" data-id="couplingWheel" style="--x: 37%; --y: 73%" aria-label="Hotspot 8: Kuppelrad">8</button>
+                           <button class="hotspot" type="button" data-id="drivingWheel" style="--x: 61%; --y: 73%" aria-label="Hotspot 9: Antriebsrad">9</button>
+                        </div>
+                     </div>
+                  </article>
+
+                  <aside class="progress-card" aria-labelledby="progressHeading">
+                     <h3 id="progressHeading" data-i18n="progressTitle">Fortschritt</h3>
+                     <p id="progressText" aria-live="polite">Du hast 0 von 9 Teilen entdeckt</p>
+
+                     <div class="progress-bar" id="progressBar" role="progressbar" aria-labelledby="progressHeading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="progressFill"></div>
+                     </div>
+
+                     <p class="discover-badge" id="discoverBadge" hidden></p>
+
+                     <button type="button" class="secondary-btn" data-action="resetProgress" data-i18n="resetProgress">Fortschritt zurücksetzen</button>
+                  </aside>
+               </div>
+            </section>
+
+            <section id="quizView" class="view" aria-labelledby="quizHeading">
+               <div class="quiz-card">
+                  <h2 id="quizHeading" data-i18n="quizTitle">Quiz</h2>
+                  <p data-i18n="quizIntro">Teste dein Wissen zur Dampflokomotive.</p>
+
+                  <div id="quizArea" class="quiz-area"></div>
+
+                  <button type="button" id="restartQuizBtn" class="secondary-btn hidden" data-i18n="restartQuiz">Quiz wiederholen</button>
+               </div>
+            </section>
+
+            <section id="helpView" class="view" aria-labelledby="helpHeading">
+               <div class="help-card">
+                  <h2 id="helpHeading" data-i18n="helpTitle">Hilfe</h2>
+
+                  <ol class="help-list">
+                     <li data-i18n="helpStep1">Tippe auf die Punkte im Bild.</li>
+                     <li data-i18n="helpStep2">Lies die kurze Erklärung.</li>
+                     <li data-i18n="helpStep3">Öffne bei Interesse die technische Erklärung.</li>
+                     <li data-i18n="helpStep4">Löse danach das Quiz.</li>
+                  </ol>
+
+                  <div class="access-note">
+                     <h3 data-i18n="accessTitle">Barrierefreiheit</h3>
+                     <p data-i18n="accessText">Die App kann auch mit Tastatur und Screenreader bedient werden.</p>
+                  </div>
+
+                  <div class="feedback-box">
+                     <h3 data-i18n="feedbackTitle">Feedback</h3>
+                     <form id="feedbackForm" class="feedback-form" novalidate>
+                        <fieldset class="field">
+                           <legend>
+                              <span data-i18n="feedbackRatingLabel">Wie hat dir die App gefallen?</span>
+                              <span class="req" aria-hidden="true">*</span>
+                           </legend>
+                           <div class="thumbs-row">
+                              <label class="thumb">
+                                 <input type="radio" name="rating" value="up" />
+                                 <svg class="thumb-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M7 10.5v9.5H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1H7zM7 10.5l4-7a2 2 0 0 1 2 2v3.5h5a2 2 0 0 1 2 2.3l-1 6.5a2 2 0 0 1-2 1.7H7" />
+                                 </svg>
+                                 <span data-i18n="feedbackRatingUp">Gut</span>
+                              </label>
+                              <label class="thumb">
+                                 <input type="radio" name="rating" value="down" />
+                                 <svg class="thumb-ic thumb-down" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M7 10.5v9.5H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1H7zM7 10.5l4-7a2 2 0 0 1 2 2v3.5h5a2 2 0 0 1 2 2.3l-1 6.5a2 2 0 0 1-2 1.7H7" />
+                                 </svg>
+                                 <span data-i18n="feedbackRatingDown">Nicht so gut</span>
+                              </label>
+                           </div>
+                           <p id="ratingError" class="field-error" role="alert" hidden></p>
+                        </fieldset>
+
+                        <div class="field" id="commentBlock" hidden>
+                           <label for="comment">
+                              <span id="commentLabel"></span>
+                              <span class="optional" data-i18n="feedbackOptional">(optional)</span>
+                           </label>
+                           <textarea id="comment" rows="2" maxlength="200"></textarea>
+                           <p class="field-hint"><span id="commentCountValue">0</span>/200</p>
+                        </div>
+
+                        <div class="field">
+                           <label for="visitDate">
+                              <span data-i18n="feedbackDateLabel">Besuchsdatum</span>
+                              <span class="optional" data-i18n="feedbackOptional">(optional)</span>
+                           </label>
+                           <input
+                              type="text"
+                              id="visitDate"
+                              inputmode="numeric"
+                              autocomplete="off"
+                              data-i18n-placeholder="feedbackDatePlaceholder"
+                              placeholder="TT.MM.JJJJ"
+                              aria-describedby="dateHint dateError"
+                           />
+                           <p id="dateHint" class="field-hint" data-i18n="feedbackDateHint">Format: TT.MM.JJJJ</p>
+                           <p id="dateError" class="field-error" role="alert" hidden></p>
+                        </div>
+
+                        <p class="required-note">
+                           <span class="req" aria-hidden="true">*</span>
+                           <span data-i18n="feedbackRequiredNote">Pflichtfeld</span>
+                        </p>
+
+                        <button type="submit" class="btn-primary btn-compact" data-i18n="feedbackSubmit">Feedback senden</button>
+                     </form>
+                     <p id="feedbackMessage" class="feedback-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
+                  </div>
+               </div>
+            </section>
+         </main>
+
+         <nav class="bottom-nav" aria-label="Hauptnavigation">
+            <button type="button" class="tab-btn active" data-view="startView" aria-current="page">
+               <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M3 11.5 12 4l9 7.5" />
+                  <path d="M5.5 10v9h13v-9" />
+               </svg>
+               <span data-i18n="navStart">Start</span>
             </button>
-          </aside>
-        </div>
-      </section>
-
-      <section id="quizView" class="view" aria-labelledby="quizHeading">
-        <div class="quiz-card">
-          <h2 id="quizHeading" data-i18n="quizTitle">Quiz</h2>
-          <p data-i18n="quizIntro">Teste dein Wissen zur Dampflokomotive.</p>
-
-          <div id="quizArea" class="quiz-area"></div>
-
-          <button type="button" id="restartQuizBtn" class="secondary-btn hidden" data-i18n="restartQuiz">
-            Quiz wiederholen
-          </button>
-        </div>
-      </section>
-
-      <section id="helpView" class="view" aria-labelledby="helpHeading">
-        <div class="help-card">
-          <h2 id="helpHeading" data-i18n="helpTitle">Hilfe</h2>
-
-          <ol class="help-list">
-            <li data-i18n="helpStep1">Tippe auf die Punkte im Bild.</li>
-            <li data-i18n="helpStep2">Lies die kurze Erklärung.</li>
-            <li data-i18n="helpStep3">Öffne bei Interesse die technische Erklärung.</li>
-            <li data-i18n="helpStep4">Löse danach das Quiz.</li>
-          </ol>
-
-          <div class="access-note">
-            <h3 data-i18n="accessTitle">Barrierefreiheit</h3>
-            <p data-i18n="accessText">
-              Die App kann auch mit Tastatur und Screenreader bedient werden.
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Hauptnavigation">
-      <button type="button" class="tab-btn active" data-view="startView" aria-current="page">
-        <span aria-hidden="true">🏠</span>
-        <span data-i18n="navStart">Start</span>
-      </button>
-      <button type="button" class="tab-btn" data-view="exploreView">
-        <span aria-hidden="true">🔎</span>
-        <span data-i18n="navExplore">Erkunden</span>
-      </button>
-      <button type="button" class="tab-btn" data-view="quizView">
-        <span aria-hidden="true">❓</span>
-        <span data-i18n="navQuiz">Quiz</span>
-      </button>
-      <button type="button" class="tab-btn" data-view="helpView">
-        <span aria-hidden="true">ℹ️</span>
-        <span data-i18n="navHelp">Hilfe</span>
-      </button>
-    </nav>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <button type="button" id="closeModalX" class="icon-btn" aria-label="Schliessen">×</button>
-
-      <p id="modalCounter" class="modal-counter"></p>
-      <h2 id="modalTitle"></h2>
-
-      <div class="mode-switch" role="group" aria-label="Informationstiefe">
-        <button type="button" id="shortModeBtn" class="mode-btn active"></button>
-        <button type="button" id="techModeBtn" class="mode-btn"></button>
+            <button type="button" class="tab-btn" data-view="exploreView">
+               <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M16.5 16.5 21 21" />
+               </svg>
+               <span data-i18n="navExplore">Erkunden</span>
+            </button>
+            <button type="button" class="tab-btn" data-view="quizView">
+               <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9.2 9.3a2.8 2.8 0 1 1 3.8 2.6c-.8.4-1.2 1-1.2 1.8" />
+                  <circle cx="12" cy="16.8" r="0.6" fill="currentColor" stroke="none" />
+               </svg>
+               <span data-i18n="navQuiz">Quiz</span>
+            </button>
+            <button type="button" class="tab-btn" data-view="helpView">
+               <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="9" />
+                  <line x1="12" y1="11" x2="12" y2="16.5" />
+                  <circle cx="12" cy="7.8" r="0.6" fill="currentColor" stroke="none" />
+               </svg>
+               <span data-i18n="navHelp">Hilfe</span>
+            </button>
+         </nav>
       </div>
 
-      <div class="modal-content">
-        <h3 id="modalModeTitle"></h3>
-        <p id="modalText"></p>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+         <div class="modal-card">
+            <button type="button" id="closeModalX" class="icon-btn" aria-label="Schliessen">×</button>
+
+            <p id="modalCounter" class="modal-counter"></p>
+            <h2 id="modalTitle"></h2>
+
+            <div class="mode-switch" role="group" aria-label="Informationstiefe">
+               <button type="button" id="shortModeBtn" class="mode-btn active"></button>
+               <button type="button" id="techModeBtn" class="mode-btn"></button>
+            </div>
+
+            <div class="modal-content">
+               <h3 id="modalModeTitle"></h3>
+               <p id="modalText"></p>
+            </div>
+
+            <div class="modal-actions">
+               <button type="button" id="nextPartBtn" class="primary-btn"></button>
+               <button type="button" id="closeModalBtn" class="secondary-btn"></button>
+            </div>
+         </div>
       </div>
 
-      <div class="modal-actions">
-        <button type="button" id="nextPartBtn" class="primary-btn"></button>
-        <button type="button" id="closeModalBtn" class="secondary-btn"></button>
-      </div>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
-</body>
+      <script src="script.js"></script>
+   </body>
 </html>

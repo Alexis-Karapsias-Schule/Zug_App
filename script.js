@@ -2,6 +2,38 @@ const STORAGE_KEYS = {
     language: "dfbDampflokLanguage",
     discovered: "dfbDampflokDiscovered"
   };
+
+  // Robuster Speicher: nutzt localStorage, weicht bei blockiertem
+  // Storage (z. B. Privatmodus) auf einen In-Memory-Speicher aus.
+  const safeStorage = (() => {
+    const memory = {};
+    let usable = false;
+    try {
+      const probe = "__dfb_probe__";
+      window.localStorage.setItem(probe, "1");
+      window.localStorage.removeItem(probe);
+      usable = true;
+    } catch {
+      usable = false;
+    }
+    return {
+      get(key) {
+        try {
+          return usable ? window.localStorage.getItem(key) : (memory[key] ?? null);
+        } catch {
+          return memory[key] ?? null;
+        }
+      },
+      set(key, value) {
+        memory[key] = value;
+        try {
+          if (usable) window.localStorage.setItem(key, value);
+        } catch {
+          /* bleibt im Memory abgelegt */
+        }
+      }
+    };
+  })();
   
   const hotspotOrder = [
     "chimney",
@@ -21,10 +53,8 @@ const STORAGE_KEYS = {
       title: "Die Dampflokomotive",
       startTitle: "Die Dampflokomotive",
       startSubtitle: "Entdecke, wie eine Dampflok funktioniert",
-      introText:
-        "Auf dieser interaktiven Führung lernst du die wichtigsten Bauteile einer Dampflokomotive kennen. Tippe auf die Punkte im Bild, lies kurze Erklärungen und teste dein Wissen im Quiz.",
       startButton: "Erkundung starten",
-      qrHint: "Scanne den QR-Code am Objekt und öffne diese App direkt auf deinem Smartphone.",
+      qrHint: "Willkommen! Du hast den QR-Code an der Dampflok gescannt.",
       navStart: "Start",
       navExplore: "Erkunden",
       navQuiz: "Quiz",
@@ -54,6 +84,14 @@ const STORAGE_KEYS = {
       quizResultMedium: "Gut gemacht. Schau dir einzelne Bauteile nochmals an.",
       quizResultLow: "Das ist ein Anfang. Entdecke zuerst die Hotspots und versuche es nochmals.",
       restartQuiz: "Quiz wiederholen",
+      scoreLabel: "Punkte",
+      streakLabel: "Serie",
+      backToExplore: "Weiter erkunden",
+      quizPerfect: "Perfekt! Alle Fragen richtig.",
+      starsAria: "{score} von {total} Sternen",
+      streakBonus: "Serie x{streak}!",
+      allDiscoveredToast: "Geschafft – alle Bauteile entdeckt!",
+      badgeLabel: "Alle Bauteile entdeckt",
       helpTitle: "Hilfe",
       helpStep1: "Tippe auf die Punkte im Bild.",
       helpStep2: "Lies die kurze Erklärung.",
@@ -61,6 +99,21 @@ const STORAGE_KEYS = {
       helpStep4: "Löse danach das Quiz.",
       accessTitle: "Barrierefreiheit",
       accessText: "Die App kann auch mit Tastatur und Screenreader bedient werden.",
+      feedbackTitle: "Feedback",
+      feedbackRatingLabel: "Wie hat dir die App gefallen?",
+      feedbackRatingUp: "Gut",
+      feedbackRatingDown: "Nicht so gut",
+      feedbackCommentGood: "Was hat dir gefallen?",
+      feedbackCommentBad: "Was k\u00f6nnen wir verbessern?",
+      feedbackDateLabel: "Besuchsdatum",
+      feedbackOptional: "(optional)",
+      feedbackDatePlaceholder: "TT.MM.JJJJ",
+      feedbackDateHint: "Format: TT.MM.JJJJ",
+      feedbackRequiredNote: "Pflichtfeld",
+      feedbackSubmit: "Feedback senden",
+      feedbackErrorRating: "Bitte w\u00e4hle eine Bewertung.",
+      feedbackErrorDate: "Bitte gib das Datum im Format TT.MM.JJJJ ein.",
+      feedbackThanks: "Danke f\u00fcr dein Feedback!",
       hotspots: {
         chimney: {
           title: "Schornstein",
@@ -137,7 +190,15 @@ const STORAGE_KEYS = {
           question: "Wofür sind die Treib- und Antriebsräder da?",
           answers: ["Sie speichern Wasser", "Sie erzeugen Rauch", "Sie übertragen Kraft auf die Schienen", "Sie kühlen den Kessel"],
           correctIndex: 2
-        }
+        },
+        {
+          question: "Was passiert mit dem Wasser im heissen Kessel?",
+          answers: ["Es gefriert", "Es wird zu Dampf", "Es bleibt kalt", "Es wird zu Kohle"],
+          correctIndex: 1
+        },
+        { question: "Wozu dient der Schornstein?", answers: ["Er erzeugt Zug f\u00fcrs Feuer und f\u00fchrt den Rauch ab", "Er speichert die Kohle", "Er treibt die R\u00e4der an", "Er k\u00fchlt den Dampf"], correctIndex: 0 },
+        { question: "Wo wird der Wasservorrat mitgef\u00fchrt?", answers: ["Im Schornstein", "In der Feuerb\u00fcchse", "Im Kolben", "Im Wasserkasten"], correctIndex: 3 },
+        { question: "Wozu dienen die Siederohre?", answers: ["Sie transportieren Kohle", "Sie bremsen die Lok", "Sie leiten heisse Rauchgase durchs Wasser und erhitzen es", "Sie machen den Pfeifton"], correctIndex: 2 }
       ]
     },
   
@@ -146,10 +207,8 @@ const STORAGE_KEYS = {
       title: "La locomotive à vapeur",
       startTitle: "La locomotive à vapeur",
       startSubtitle: "Découvre le fonctionnement d’une locomotive à vapeur",
-      introText:
-        "Dans cette visite interactive, tu découvres les principales pièces d’une locomotive à vapeur. Touche les points sur l’image, lis les explications courtes et teste tes connaissances avec le quiz.",
       startButton: "Commencer l’exploration",
-      qrHint: "Scanne le code QR près de l’objet et ouvre cette application directement sur ton smartphone.",
+      qrHint: "Bienvenue ! Tu as scanné le code QR sur la locomotive.",
       navStart: "Accueil",
       navExplore: "Explorer",
       navQuiz: "Quiz",
@@ -179,6 +238,14 @@ const STORAGE_KEYS = {
       quizResultMedium: "Bien joué. Regarde encore quelques éléments.",
       quizResultLow: "C’est un début. Découvre d’abord les points interactifs puis réessaie.",
       restartQuiz: "Recommencer le quiz",
+      scoreLabel: "Points",
+      streakLabel: "Série",
+      backToExplore: "Continuer l’exploration",
+      quizPerfect: "Parfait ! Toutes les réponses sont correctes.",
+      starsAria: "{score} étoiles sur {total}",
+      streakBonus: "Série x{streak} !",
+      allDiscoveredToast: "Bravo – toutes les pièces sont découvertes !",
+      badgeLabel: "Toutes les pièces découvertes",
       helpTitle: "Aide",
       helpStep1: "Touche les points sur l’image.",
       helpStep2: "Lis l’explication courte.",
@@ -186,6 +253,21 @@ const STORAGE_KEYS = {
       helpStep4: "Résous ensuite le quiz.",
       accessTitle: "Accessibilité",
       accessText: "L’application peut aussi être utilisée avec un clavier et un lecteur d’écran.",
+      feedbackTitle: "Ton avis",
+      feedbackRatingLabel: "L\u2019application t\u2019a-t-elle plu ?",
+      feedbackRatingUp: "Bien",
+      feedbackRatingDown: "Pas vraiment",
+      feedbackCommentGood: "Qu\u2019est-ce qui t\u2019a plu ?",
+      feedbackCommentBad: "Que pouvons-nous am\u00e9liorer ?",
+      feedbackDateLabel: "Date de la visite",
+      feedbackOptional: "(facultatif)",
+      feedbackDatePlaceholder: "JJ.MM.AAAA",
+      feedbackDateHint: "Format : JJ.MM.AAAA",
+      feedbackRequiredNote: "Champ obligatoire",
+      feedbackSubmit: "Envoyer l\u2019avis",
+      feedbackErrorRating: "Choisis une \u00e9valuation.",
+      feedbackErrorDate: "Saisis la date au format JJ.MM.AAAA.",
+      feedbackThanks: "Merci pour ton retour !",
       hotspots: {
         chimney: {
           title: "Cheminée",
@@ -262,12 +344,196 @@ const STORAGE_KEYS = {
           question: "À quoi servent les roues motrices ?",
           answers: ["À stocker l’eau", "À produire de la fumée", "À transmettre la force aux rails", "À refroidir la chaudière"],
           correctIndex: 2
-        }
+        },
+        {
+          question: "Qu’arrive-t-il à l’eau dans la chaudière chaude ?",
+          answers: ["Elle gèle", "Elle se transforme en vapeur", "Elle reste froide", "Elle devient du charbon"],
+          correctIndex: 1
+        },
+        { question: "\u00c0 quoi sert la chemin\u00e9e ?", answers: ["Elle cr\u00e9e le tirage pour le feu et \u00e9vacue la fum\u00e9e", "Elle stocke le charbon", "Elle entra\u00eene les roues", "Elle refroidit la vapeur"], correctIndex: 0 },
+        { question: "O\u00f9 la r\u00e9serve d\u2019eau est-elle transport\u00e9e ?", answers: ["Dans la chemin\u00e9e", "Dans le foyer", "Dans le piston", "Dans la caisse \u00e0 eau"], correctIndex: 3 },
+        { question: "\u00c0 quoi servent les tubes \u00e0 fum\u00e9e ?", answers: ["Ils transportent le charbon", "Ils freinent la locomotive", "Ils conduisent les gaz chauds \u00e0 travers l\u2019eau et la chauffent", "Ils produisent le sifflet"], correctIndex: 2 }
+      ]
+    },
+    en: {
+      appName: "DFB Explorer App",
+      title: "The Steam Locomotive",
+      startTitle: "The Steam Locomotive",
+      startSubtitle: "Discover how a steam locomotive works",
+      startButton: "Start exploring",
+      qrHint: "Welcome! You scanned the QR code on the locomotive.",
+      navStart: "Home",
+      navExplore: "Explore",
+      navQuiz: "Quiz",
+      navHelp: "Help",
+      exploreTitle: "Explore",
+      exploreHint: "Tap a point to learn more.",
+      imageTitle: "Interactive image of the steam locomotive",
+      progressTitle: "Progress",
+      progressText: "You have discovered {count} of {total} parts",
+      resetProgress: "Reset progress",
+      discoveredToast: "Part discovered",
+      progressResetToast: "Progress reset",
+      shortLabel: "In brief",
+      technicalLabel: "Technical detail",
+      nextPart: "Next part",
+      close: "Close",
+      partCounter: "Part {current} of {total}",
+      quizTitle: "Quiz",
+      quizIntro: "Test your knowledge of the steam locomotive.",
+      questionCounter: "Question {current} of {total}",
+      correct: "Correct!",
+      wrong: "Not quite. The correct answer is: {answer}",
+      nextQuestion: "Next question",
+      showResult: "Show result",
+      quizResult: "You answered {score} of {total} questions correctly.",
+      quizResultGood: "Very good! You already understand the steam locomotive well.",
+      quizResultMedium: "Well done. Take another look at some of the parts.",
+      quizResultLow: "That's a start. Discover the hotspots first and try again.",
+      restartQuiz: "Restart quiz",
+      scoreLabel: "Points",
+      streakLabel: "Streak",
+      backToExplore: "Keep exploring",
+      quizPerfect: "Perfect! All answers correct.",
+      starsAria: "{score} of {total} stars",
+      streakBonus: "Streak x{streak}!",
+      allDiscoveredToast: "Done \u2013 all parts discovered!",
+      badgeLabel: "All parts discovered",
+      helpTitle: "Help",
+      helpStep1: "Tap the points on the image.",
+      helpStep2: "Read the short explanation.",
+      helpStep3: "Open the technical explanation if you want to know more.",
+      helpStep4: "Then take the quiz.",
+      accessTitle: "Accessibility",
+      accessText: "The app can also be used with a keyboard and screen reader.",
+      feedbackTitle: "Feedback",
+      feedbackRatingLabel: "How did you like the app?",
+      feedbackRatingUp: "Good",
+      feedbackRatingDown: "Not so good",
+      feedbackCommentGood: "What did you like?",
+      feedbackCommentBad: "What can we improve?",
+      feedbackDateLabel: "Date of visit",
+      feedbackOptional: "(optional)",
+      feedbackDatePlaceholder: "DD.MM.YYYY",
+      feedbackDateHint: "Format: DD.MM.YYYY",
+      feedbackRequiredNote: "Required field",
+      feedbackSubmit: "Send feedback",
+      feedbackErrorRating: "Please choose a rating.",
+      feedbackErrorDate: "Please enter the date in the format DD.MM.YYYY.",
+      feedbackThanks: "Thanks for your feedback!",
+      hotspots: {
+        chimney: { title: "Chimney", short: "Smoke and exhaust gases leave the locomotive upwards through the chimney.", technical: "The chimney supports the draught of the flue gases. Hot gases flow better through the tubes and the fire stays strong." },
+        smokebox: { title: "Smokebox", short: "The hot flue gases gather in the smokebox before they escape through the chimney.", technical: "The smokebox sits at the front of the boiler. Gases from the tubes are collected there and directed towards the chimney." },
+        water: { title: "Water", short: "The boiler contains water. It is heated and turns into steam.", technical: "The water surrounds the heating and smoke tubes. Heat transfer raises the temperature until enough steam forms." },
+        steam: { title: "Steam", short: "The hot steam provides the force that later moves the piston.", technical: "Steam is under pressure. This pressure is directed to the cylinders and converted into movement there." },
+        tubes: { title: "Heating and smoke tubes", short: "Hot flue gases flow through the tubes and give off heat to the water.", technical: "The many tubes increase the heating surface in the boiler, so more heat can be transferred to the water." },
+        firebox: { title: "Firebox", short: "Coal is burned in the firebox. The heat warms the water in the boiler.", technical: "The firebox produces very hot flue gases. They flow through the heating and smoke tubes and pass their heat to the boiler water." },
+        piston: { title: "Piston", short: "The steam pushes the piston back and forth. This creates movement.", technical: "In the cylinder, steam pressure acts alternately on both sides of the piston. The straight movement is transferred to the wheels via rods." },
+        couplingWheel: { title: "Coupled wheel", short: "The coupled wheel links several wheels so they turn together.", technical: "Coupling rods transfer the movement between the wheels, spreading the driving force better onto the rails." },
+        drivingWheel: { title: "Driving wheel", short: "The driving wheel brings the force to the rail and moves the locomotive forward.", technical: "The piston movement is transferred to the driving wheel via connecting rods. Grip between wheel and rail creates tractive force." }
+      },
+      quiz: [
+        { question: "Where is the heat produced?", answers: ["In the firebox", "In the chimney", "In the driving wheel", "In the smokebox"], correctIndex: 0 },
+        { question: "What is heated in the boiler?", answers: ["Sand", "Water", "Oil", "Air"], correctIndex: 1 },
+        { question: "What moves the piston?", answers: ["Cold wind", "Steam under pressure", "The coupled wheel alone", "The chimney"], correctIndex: 1 },
+        { question: "What are the driving wheels for?", answers: ["They store water", "They produce smoke", "They transfer force to the rails", "They cool the boiler"], correctIndex: 2 },
+        { question: "What happens to the water in the hot boiler?", answers: ["It freezes", "It turns into steam", "It stays cold", "It turns into coal"], correctIndex: 1 },
+        { question: "What is the chimney for?", answers: ["It creates draught for the fire and carries away the smoke", "It stores the coal", "It drives the wheels", "It cools the steam"], correctIndex: 0 },
+        { question: "Where is the water supply carried?", answers: ["In the chimney", "In the firebox", "In the piston", "In the water tank"], correctIndex: 3 },
+        { question: "What are the boiler tubes for?", answers: ["They transport coal", "They brake the locomotive", "They lead hot flue gases through the water and heat it", "They make the whistle sound"], correctIndex: 2 }
+      ]
+    },
+    it: {
+      appName: "App scopri DFB",
+      title: "La locomotiva a vapore",
+      startTitle: "La locomotiva a vapore",
+      startSubtitle: "Scopri come funziona una locomotiva a vapore",
+      startButton: "Inizia l'esplorazione",
+      qrHint: "Benvenuto! Hai scansionato il codice QR sulla locomotiva.",
+      navStart: "Inizio",
+      navExplore: "Esplora",
+      navQuiz: "Quiz",
+      navHelp: "Aiuto",
+      exploreTitle: "Esplora",
+      exploreHint: "Tocca un punto per saperne di pi\u00f9.",
+      imageTitle: "Immagine interattiva della locomotiva a vapore",
+      progressTitle: "Progresso",
+      progressText: "Hai scoperto {count} di {total} parti",
+      resetProgress: "Azzera il progresso",
+      discoveredToast: "Parte scoperta",
+      progressResetToast: "Progresso azzerato",
+      shortLabel: "In breve",
+      technicalLabel: "Dettaglio tecnico",
+      nextPart: "Parte successiva",
+      close: "Chiudi",
+      partCounter: "Parte {current} di {total}",
+      quizTitle: "Quiz",
+      quizIntro: "Metti alla prova le tue conoscenze sulla locomotiva a vapore.",
+      questionCounter: "Domanda {current} di {total}",
+      correct: "Corretto!",
+      wrong: "Non proprio. La risposta corretta \u00e8: {answer}",
+      nextQuestion: "Domanda successiva",
+      showResult: "Mostra il risultato",
+      quizResult: "Hai risposto correttamente a {score} di {total} domande.",
+      quizResultGood: "Molto bene! Hai gi\u00e0 capito bene la locomotiva a vapore.",
+      quizResultMedium: "Ben fatto. Guarda ancora alcune parti.",
+      quizResultLow: "\u00c8 un inizio. Scopri prima i punti interattivi e riprova.",
+      restartQuiz: "Ripeti il quiz",
+      scoreLabel: "Punti",
+      streakLabel: "Serie",
+      backToExplore: "Continua a esplorare",
+      quizPerfect: "Perfetto! Tutte le risposte corrette.",
+      starsAria: "{score} stelle su {total}",
+      streakBonus: "Serie x{streak}!",
+      allDiscoveredToast: "Fatto \u2013 tutte le parti scoperte!",
+      badgeLabel: "Tutte le parti scoperte",
+      helpTitle: "Aiuto",
+      helpStep1: "Tocca i punti sull'immagine.",
+      helpStep2: "Leggi la breve spiegazione.",
+      helpStep3: "Apri la spiegazione tecnica se vuoi saperne di pi\u00f9.",
+      helpStep4: "Poi risolvi il quiz.",
+      accessTitle: "Accessibilit\u00e0",
+      accessText: "L'app pu\u00f2 essere usata anche con tastiera e screen reader.",
+      feedbackTitle: "Il tuo feedback",
+      feedbackRatingLabel: "Ti \u00e8 piaciuta l\u2019app?",
+      feedbackRatingUp: "S\u00ec",
+      feedbackRatingDown: "Non molto",
+      feedbackCommentGood: "Cosa ti \u00e8 piaciuto?",
+      feedbackCommentBad: "Cosa possiamo migliorare?",
+      feedbackDateLabel: "Data della visita",
+      feedbackOptional: "(facoltativo)",
+      feedbackDatePlaceholder: "GG.MM.AAAA",
+      feedbackDateHint: "Formato: GG.MM.AAAA",
+      feedbackRequiredNote: "Campo obbligatorio",
+      feedbackSubmit: "Invia feedback",
+      feedbackErrorRating: "Scegli una valutazione.",
+      feedbackErrorDate: "Inserisci la data nel formato GG.MM.AAAA.",
+      feedbackThanks: "Grazie per il tuo feedback!",
+      hotspots: {
+        chimney: { title: "Fumaiolo", short: "Fumo e gas di scarico escono verso l'alto dalla locomotiva attraverso il fumaiolo.", technical: "Il fumaiolo favorisce il tiraggio dei gas. I gas caldi fluiscono meglio nei tubi e il fuoco resta vivo." },
+        smokebox: { title: "Camera a fumo", short: "I gas caldi si raccolgono nella camera a fumo prima di uscire dal fumaiolo.", technical: "La camera a fumo si trova davanti alla caldaia. I gas dei tubi vi si raccolgono e vengono diretti verso il fumaiolo." },
+        water: { title: "Acqua", short: "Nella caldaia c'\u00e8 acqua. Viene riscaldata e si trasforma in vapore.", technical: "L'acqua circonda i tubi di riscaldamento e del fumo. Il calore aumenta la temperatura fino a formare vapore." },
+        steam: { title: "Vapore", short: "Il vapore caldo fornisce la forza che poi muove il pistone.", technical: "Il vapore \u00e8 in pressione. Questa pressione viene condotta ai cilindri e trasformata in movimento." },
+        tubes: { title: "Tubi di riscaldamento e del fumo", short: "I gas caldi passano nei tubi e cedono calore all'acqua.", technical: "I numerosi tubi aumentano la superficie di riscaldamento, cos\u00ec si trasferisce pi\u00f9 calore all'acqua." },
+        firebox: { title: "Focolare", short: "Nel focolare brucia il carbone. Il calore riscalda l'acqua nella caldaia.", technical: "Il focolare produce gas molto caldi. Passano nei tubi e cedono il loro calore all'acqua della caldaia." },
+        piston: { title: "Pistone", short: "Il vapore spinge il pistone avanti e indietro. Cos\u00ec nasce il movimento.", technical: "Nel cilindro la pressione del vapore agisce in modo alternato sui due lati del pistone. Il movimento \u00e8 trasmesso alle ruote tramite le bielle." },
+        couplingWheel: { title: "Ruota accoppiata", short: "La ruota accoppiata collega pi\u00f9 ruote in modo che girino insieme.", technical: "Le bielle di accoppiamento trasmettono il movimento tra le ruote, distribuendo meglio la forza sui binari." },
+        drivingWheel: { title: "Ruota motrice", short: "La ruota motrice porta la forza sul binario e fa avanzare la locomotiva.", technical: "Il movimento del pistone \u00e8 trasmesso alla ruota motrice tramite le bielle. L'aderenza tra ruota e rotaia crea la forza di trazione." }
+      },
+      quiz: [
+        { question: "Dove viene prodotto il calore?", answers: ["Nel focolare", "Nel fumaiolo", "Nella ruota motrice", "Nella camera a fumo"], correctIndex: 0 },
+        { question: "Che cosa viene riscaldato nella caldaia?", answers: ["Sabbia", "Acqua", "Olio", "Aria"], correctIndex: 1 },
+        { question: "Che cosa muove il pistone?", answers: ["Vento freddo", "Vapore in pressione", "La ruota accoppiata da sola", "Il fumaiolo"], correctIndex: 1 },
+        { question: "A cosa servono le ruote motrici?", answers: ["Immagazzinano acqua", "Producono fumo", "Trasmettono la forza ai binari", "Raffreddano la caldaia"], correctIndex: 2 },
+        { question: "Che cosa succede all'acqua nella caldaia calda?", answers: ["Si congela", "Si trasforma in vapore", "Resta fredda", "Diventa carbone"], correctIndex: 1 },
+        { question: "A cosa serve il fumaiolo?", answers: ["Crea il tiraggio per il fuoco e porta via il fumo", "Immagazzina il carbone", "Aziona le ruote", "Raffredda il vapore"], correctIndex: 0 },
+        { question: "Dove viene trasportata la scorta d\u2019acqua?", answers: ["Nel fumaiolo", "Nel focolare", "Nel pistone", "Nella cassa d\u2019acqua"], correctIndex: 3 },
+        { question: "A cosa servono i tubi bollitori?", answers: ["Trasportano il carbone", "Frenano la locomotiva", "Conducono i gas caldi attraverso l\u2019acqua e la riscaldano", "Producono il fischio"], correctIndex: 2 }
       ]
     }
   };
   
-  let currentLanguage = localStorage.getItem(STORAGE_KEYS.language) || "de";
+  let currentLanguage = safeStorage.get(STORAGE_KEYS.language) || "de";
   let discovered = loadDiscovered();
   let activeHotspotId = null;
   let infoMode = "short";
@@ -275,6 +541,8 @@ const STORAGE_KEYS = {
   let quizIndex = 0;
   let quizScore = 0;
   let quizAnswered = false;
+  let quizStreak = 0;
+  let quizBestStreak = 0;
   
   const views = document.querySelectorAll(".view");
   const tabButtons = document.querySelectorAll(".tab-btn");
@@ -282,6 +550,9 @@ const STORAGE_KEYS = {
   const hotspotButtons = document.querySelectorAll(".hotspot");
   const progressText = document.getElementById("progressText");
   const progressFill = document.getElementById("progressFill");
+  const progressBar = document.getElementById("progressBar");
+  const progressCard = document.querySelector(".progress-card");
+  const discoverBadge = document.getElementById("discoverBadge");
   const toast = document.getElementById("toast");
   const modal = document.getElementById("infoModal");
   const modalTitle = document.getElementById("modalTitle");
@@ -329,8 +600,130 @@ const STORAGE_KEYS = {
   
     document.addEventListener("keydown", handleGlobalKeydown);
     restartQuizBtn.addEventListener("click", restartQuiz);
+    initLanguageMenu();
+    initFeedbackForm();
   
     renderQuiz();
+  }
+  
+  function initLanguageMenu() {
+    const toggle = document.getElementById("langToggle");
+    const menu = document.getElementById("langMenu");
+    if (!toggle || !menu) return;
+  
+    function closeMenu() {
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      menu.hidden = open;
+      toggle.setAttribute("aria-expanded", String(!open));
+    });
+  
+    menu.querySelectorAll(".lang-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        closeMenu();
+        toggle.focus();
+      });
+    });
+  
+    document.addEventListener("click", (event) => {
+      if (!toggle.contains(event.target) && !menu.contains(event.target)) {
+        closeMenu();
+      }
+    });
+  
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !menu.hidden) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+  }
+  
+  function initFeedbackForm() {
+    const form = document.getElementById("feedbackForm");
+    if (!form) return;
+  
+    const commentField = document.getElementById("comment");
+    const countValue = document.getElementById("commentCountValue");
+  
+    form.querySelectorAll('input[name="rating"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        document.getElementById("ratingError").hidden = true;
+        updateFeedbackCommentLabel();
+      });
+    });
+  
+    commentField.addEventListener("input", () => {
+      countValue.textContent = String(commentField.value.length);
+    });
+  
+    form.addEventListener("submit", handleFeedbackSubmit);
+  }
+  
+  function updateFeedbackCommentLabel() {
+    const checked = document.querySelector('input[name="rating"]:checked');
+    const commentBlock = document.getElementById("commentBlock");
+    if (!commentBlock) return;
+  
+    if (checked) {
+      commentBlock.hidden = false;
+      document.getElementById("commentLabel").textContent =
+        checked.value === "up" ? t("feedbackCommentGood") : t("feedbackCommentBad");
+    } else {
+      commentBlock.hidden = true;
+    }
+  }
+  
+  function isValidDate(value) {
+    const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);
+    if (!match) return false;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+  }
+  
+  function handleFeedbackSubmit(event) {
+    event.preventDefault();
+  
+    const form = event.target;
+    const ratingError = document.getElementById("ratingError");
+    const dateInput = document.getElementById("visitDate");
+    const dateError = document.getElementById("dateError");
+    const message = document.getElementById("feedbackMessage");
+    let valid = true;
+  
+    const checked = form.querySelector('input[name="rating"]:checked');
+    if (!checked) {
+      ratingError.textContent = t("feedbackErrorRating");
+      ratingError.hidden = false;
+      valid = false;
+    } else {
+      ratingError.hidden = true;
+    }
+  
+    if (dateInput.value.trim() !== "" && !isValidDate(dateInput.value.trim())) {
+      dateError.textContent = t("feedbackErrorDate");
+      dateError.hidden = false;
+      dateInput.setAttribute("aria-invalid", "true");
+      valid = false;
+    } else {
+      dateError.hidden = true;
+      dateInput.removeAttribute("aria-invalid");
+    }
+  
+    if (!valid) return;
+  
+    // Prototyp: Es werden keine Daten gespeichert oder gesendet.
+    form.reset();
+    document.getElementById("commentCountValue").textContent = "0";
+    updateFeedbackCommentLabel();
+    message.textContent = t("feedbackThanks");
+    message.hidden = false;
+    message.focus();
   }
   
   function t(key) {
@@ -339,12 +732,21 @@ const STORAGE_KEYS = {
   
   function applyLanguage() {
     document.documentElement.lang = currentLanguage;
+    const langCurrent = document.getElementById("langCurrent");
+    if (langCurrent) langCurrent.textContent = currentLanguage.toUpperCase();
     document.title = `${t("title")} – ${t("appName")}`;
   
     document.querySelectorAll("[data-i18n]").forEach((element) => {
       const key = element.dataset.i18n;
       if (translations[currentLanguage][key]) {
         element.textContent = translations[currentLanguage][key];
+      }
+    });
+  
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+      const key = element.dataset.i18nPlaceholder;
+      if (translations[currentLanguage][key]) {
+        element.setAttribute("placeholder", translations[currentLanguage][key]);
       }
     });
   
@@ -371,13 +773,14 @@ const STORAGE_KEYS = {
       renderModalContent();
     }
   
+    updateFeedbackCommentLabel();
     renderQuiz();
   }
   
   function setLanguage(language) {
     if (!translations[language]) return;
     currentLanguage = language;
-    localStorage.setItem(STORAGE_KEYS.language, currentLanguage);
+    safeStorage.set(STORAGE_KEYS.language, currentLanguage);
     applyLanguage();
   }
   
@@ -501,7 +904,7 @@ const STORAGE_KEYS = {
   
   function loadDiscovered() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.discovered));
+      const saved = JSON.parse(safeStorage.get(STORAGE_KEYS.discovered));
       return Array.isArray(saved) ? saved.filter((id) => hotspotOrder.includes(id)) : [];
     } catch {
       return [];
@@ -509,7 +912,7 @@ const STORAGE_KEYS = {
   }
   
   function saveDiscovered() {
-    localStorage.setItem(STORAGE_KEYS.discovered, JSON.stringify(discovered));
+    safeStorage.set(STORAGE_KEYS.discovered, JSON.stringify(discovered));
   }
   
   function updateProgress() {
@@ -522,6 +925,22 @@ const STORAGE_KEYS = {
       .replace("{total}", total);
   
     progressFill.style.width = `${percent}%`;
+    if (progressBar) progressBar.setAttribute("aria-valuenow", String(percent));
+
+    const complete = count === total && total > 0;
+    if (progressCard) progressCard.classList.toggle("complete", complete);
+    if (discoverBadge) {
+      discoverBadge.textContent = t("badgeLabel");
+      discoverBadge.hidden = !complete;
+    }
+    if (complete && !updateProgress.celebrated) {
+      updateProgress.celebrated = true;
+      showToast(t("allDiscoveredToast"));
+    }
+    if (!complete) {
+      updateProgress.celebrated = false;
+    }
+
     updateHotspotStates();
   }
   
@@ -553,25 +972,33 @@ const STORAGE_KEYS = {
   
   function renderQuiz() {
     const quiz = translations[currentLanguage].quiz;
-  
+
     if (!quizArea) return;
-  
+
     restartQuizBtn.classList.add("hidden");
-  
+
     const question = quiz[quizIndex];
-  
+    const percent = Math.round((quizIndex / quiz.length) * 100);
+
     quizArea.innerHTML = `
-      <p class="quiz-meta">${t("questionCounter")
-        .replace("{current}", quizIndex + 1)
-        .replace("{total}", quiz.length)}</p>
-      <h3>${question.question}</h3>
+      <div class="quiz-progress" aria-hidden="true"><div style="width:${percent}%"></div></div>
+      <div class="quiz-scoreboard">
+        <span class="quiz-meta">${t("questionCounter")
+          .replace("{current}", quizIndex + 1)
+          .replace("{total}", quiz.length)}</span>
+        <span class="quiz-stats">
+          <span class="quiz-chip">${t("scoreLabel")}: <strong id="quizScoreValue">${quizScore}</strong></span>
+          <span class="quiz-chip quiz-streak" id="quizStreakChip" data-active="${quizStreak > 1}">${t("streakLabel")}: <strong id="quizStreakValue">${quizStreak}</strong></span>
+        </span>
+      </div>
+      <h3 id="quizQuestion" tabindex="-1">${question.question}</h3>
       <div class="answer-grid"></div>
       <p id="quizFeedback" class="feedback" aria-live="polite"></p>
       <button type="button" id="nextQuestionBtn" class="primary-btn hidden"></button>
     `;
-  
+
     const answerGrid = quizArea.querySelector(".answer-grid");
-  
+
     question.answers.forEach((answer, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -580,81 +1007,134 @@ const STORAGE_KEYS = {
       button.addEventListener("click", () => checkAnswer(index));
       answerGrid.appendChild(button);
     });
-  
+
     quizArea.querySelector("#nextQuestionBtn").addEventListener("click", nextQuizStep);
     quizAnswered = false;
   }
-  
+
   function checkAnswer(selectedIndex) {
     if (quizAnswered) return;
-  
+
     quizAnswered = true;
-  
+
     const quiz = translations[currentLanguage].quiz;
     const question = quiz[quizIndex];
     const feedback = document.getElementById("quizFeedback");
     const nextButton = document.getElementById("nextQuestionBtn");
     const answerButtons = quizArea.querySelectorAll(".answer-btn");
-  
+
     answerButtons.forEach((button, index) => {
       button.disabled = true;
-  
+
       if (index === question.correctIndex) {
         button.classList.add("correct");
       }
-  
+
       if (index === selectedIndex && selectedIndex !== question.correctIndex) {
         button.classList.add("wrong");
       }
     });
-  
+
     if (selectedIndex === question.correctIndex) {
       quizScore += 1;
-      feedback.textContent = t("correct");
+      quizStreak += 1;
+      quizBestStreak = Math.max(quizBestStreak, quizStreak);
+
+      let message = t("correct");
+      if (quizStreak >= 2) {
+        message += " " + t("streakBonus").replace("{streak}", quizStreak);
+      }
+      feedback.textContent = message;
+      feedback.classList.add("feedback-correct");
+      feedback.classList.remove("feedback-wrong");
+      pulseScore();
     } else {
+      quizStreak = 0;
       feedback.textContent = t("wrong").replace("{answer}", question.answers[question.correctIndex]);
+      feedback.classList.add("feedback-wrong");
+      feedback.classList.remove("feedback-correct");
     }
-  
+
+    const scoreValue = document.getElementById("quizScoreValue");
+    if (scoreValue) scoreValue.textContent = quizScore;
+    const streakValue = document.getElementById("quizStreakValue");
+    if (streakValue) streakValue.textContent = quizStreak;
+    const streakChip = document.getElementById("quizStreakChip");
+    if (streakChip) streakChip.dataset.active = String(quizStreak > 1);
+
     nextButton.textContent = quizIndex === quiz.length - 1 ? t("showResult") : t("nextQuestion");
     nextButton.classList.remove("hidden");
     nextButton.focus();
   }
-  
+
+  function pulseScore() {
+    const scoreValue = document.getElementById("quizScoreValue");
+    if (!scoreValue) return;
+    scoreValue.classList.remove("score-pulse");
+    // Reflow erzwingen, damit die Animation erneut startet
+    void scoreValue.offsetWidth;
+    scoreValue.classList.add("score-pulse");
+  }
+
   function nextQuizStep() {
     const quiz = translations[currentLanguage].quiz;
-  
+
     if (quizIndex < quiz.length - 1) {
       quizIndex += 1;
       renderQuiz();
+      document.getElementById("quizQuestion")?.focus();
     } else {
       showQuizResult();
     }
   }
-  
+
   function showQuizResult() {
     const total = translations[currentLanguage].quiz.length;
+    const percent = Math.round((quizScore / total) * 100);
+
     let resultMessage = t("quizResultLow");
-  
-    if (quizScore >= 4) {
+    const isPerfect = quizScore === total;
+    if (isPerfect) {
+      resultMessage = t("quizPerfect");
+    } else if (quizScore >= Math.ceil(total * 0.7)) {
       resultMessage = t("quizResultGood");
-    } else if (quizScore >= 2) {
+    } else if (quizScore >= Math.ceil(total * 0.4)) {
       resultMessage = t("quizResultMedium");
     }
-  
+
+    let stars = "";
+    for (let i = 0; i < total; i += 1) {
+      stars += `<span class="star ${i < quizScore ? "filled" : ""}" aria-hidden="true">${i < quizScore ? "\u2605" : "\u2606"}</span>`;
+    }
+
     quizArea.innerHTML = `
-      <h3>${t("quizResult")
-        .replace("{score}", quizScore)
-        .replace("{total}", total)}</h3>
-      <p class="feedback">${resultMessage}</p>
+      <div class="quiz-result">
+        <div class="result-ring" style="--p:${percent}" role="img" aria-label="${percent}%">
+          <span class="result-percent">${percent}%</span>
+        </div>
+        <p class="star-rating" role="img" aria-label="${t("starsAria")
+          .replace("{score}", quizScore)
+          .replace("{total}", total)}">${stars}</p>
+        <h3>${t("quizResult")
+          .replace("{score}", quizScore)
+          .replace("{total}", total)}</h3>
+        ${isPerfect ? `<img class="perfect-image" src="image/perfect.jpg" alt="${t("quizPerfect")}" loading="lazy" />` : ""}
+        <p class="feedback feedback-correct">${resultMessage}</p>
+        <button type="button" id="backToExploreBtn" class="secondary-btn">${t("backToExplore")}</button>
+      </div>
     `;
-  
+
+    quizArea.querySelector("#backToExploreBtn").addEventListener("click", () => switchView("exploreView"));
+
     restartQuizBtn.classList.remove("hidden");
     restartQuizBtn.focus();
   }
-  
+
   function restartQuiz() {
     quizIndex = 0;
     quizScore = 0;
+    quizStreak = 0;
     quizAnswered = false;
     renderQuiz();
+    document.getElementById("quizQuestion")?.focus();
   }
